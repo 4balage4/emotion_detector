@@ -1,16 +1,20 @@
+""" Flask app for emotion detection. with Watson"""
 from flask import Flask, render_template, request
 from EmotionDetection import emotion_detector
 
-#initiating the flas app
+#initiating the flask app
 app = Flask("Emotion Detection")
-
 
 @app.route('/')
 def render_index_page():
+    """ rendering the indext template """
     return render_template('index.html')
 
+
+# creating a route for the emotiondetector.
 @app.route("/emotionDetector")
 def detector():
+    """ handle emotion detection request"""
     text_to_analyze = request.args.get('textToAnalyze')
     response = emotion_detector(text_to_analyze)
 
@@ -21,13 +25,17 @@ def detector():
     sadness = response['sadness']
     dominant_emotion = response['dominant_emotion']
 
-    return 'For the given statement, the system response is anger: {anger}, disgust: {disgust}, fear: {fear}, joy: {joy} and sadness: {sadness}. The dominant emotion is {dominant_emotion}.'.format(
-        anger=anger,
-        disgust=disgust,
-        fear=fear,
-        joy=joy,
-        sadness=sadness,
-        dominant_emotion=dominant_emotion
+    # validate empty input
+    if dominant_emotion is None:
+        return 'Invalid text! Please try again!'
+
+    return ("For the given statement, the system response is "
+        f"anger: {anger}" 
+        f"disgust: {disgust}" 
+        f"fear: {fear}" 
+        f"joy: {joy}" 
+        f"and sadness: {sadness}." 
+        f"The dominant emotion is {dominant_emotion}."
     )
 
 if __name__ == "__main__":
